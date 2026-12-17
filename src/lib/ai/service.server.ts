@@ -35,11 +35,12 @@ export async function generateText(
     {
       tool,
       input: options.userPrompt,
-      ...(options.systemPrompt !== undefined ? { systemPrompt: options.systemPrompt } : {}),
       temperature: options.temperature,
       maxTokens: options.maxTokens,
     },
-    deps,
+    options.systemPrompt !== undefined
+      ? { ...deps, internalSystemPrompt: options.systemPrompt }
+      : deps,
   );
   if (!response.ok) {
     throw new Error(response.error.message);

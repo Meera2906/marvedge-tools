@@ -151,6 +151,7 @@ export interface GatewayDeps {
   now?: () => Date;
   identity?: AiRequestIdentity;
   bypassBotCheckForInternalCaller?: boolean;
+  internalSystemPrompt?: string;
   alertDeduper?: SpendAlertDeduper;
   onSpendAlert?: (event: SpendAlertEvent) => void;
 }
@@ -804,11 +805,11 @@ export async function executeAiText(
         operation: "text",
         provider,
         model,
-        inputChars: v.input.length + ((v.systemPrompt || AI_PROMPTS[v.tool])?.length ?? 800),
+        inputChars: v.input.length + ((deps?.internalSystemPrompt?.trim() || AI_PROMPTS[v.tool])?.length ?? 800),
         maxOutputTokens: v.maxTokens ?? 2000,
       }),
     invokeAdapter: async (adapter, v, signal) => {
-      const systemPrompt = v.systemPrompt || AI_PROMPTS[v.tool];
+      const systemPrompt = deps?.internalSystemPrompt?.trim() || AI_PROMPTS[v.tool];
       if (!systemPrompt) {
         throw new AiGatewayError("unsupported_operation", `Unsupported AI tool: ${v.tool}`);
       }
