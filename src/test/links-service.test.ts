@@ -10,7 +10,7 @@ import {
 import { hashPassword } from "@/lib/links/password";
 import { generateCreatorToken } from "@/lib/links/token";
 
-function toPrismaLinkRow(row: any) {
+function toPrismaLinkRow(row: Record<string, unknown> | null | undefined) {
   if (!row) return null;
   return {
     ...row,
