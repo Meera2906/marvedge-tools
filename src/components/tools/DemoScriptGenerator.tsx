@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { AlertCircle, Loader2, RotateCcw, Sparkles } from "lucide-react";
-import { checkAiStatus, generateDemoScript } from "@/lib/ai.functions";
+import { checkAiStatus, generateDemoScriptSafe } from "@/lib/ai.functions";
 import {
   DEMO_SCRIPT_LIMITS,
   demoScriptInputSchema,
@@ -91,8 +91,12 @@ export function DemoScriptGenerator() {
 
     setBusy(true);
     try {
-      const res = await generateDemoScript({ data: parsed.data });
-      setScript({ act1: res.act1, act2: res.act2, act3: res.act3 });
+      const res = await generateDemoScriptSafe({ data: parsed.data });
+      if (!res.ok) {
+        setErr(res.error);
+        return;
+      }
+      setScript({ act1: res.data.act1, act2: res.data.act2, act3: res.data.act3 });
     } catch (e) {
       setErr(e instanceof Error ? e.message : "Failed to generate demo script. Please try again.");
     } finally {

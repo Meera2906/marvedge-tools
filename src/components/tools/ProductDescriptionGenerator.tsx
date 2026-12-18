@@ -3,25 +3,17 @@
 import { useState, useRef, useEffect } from "react";
 import {
   Sparkles,
-  Upload,
-  Image as ImageIcon,
   X,
   Copy,
   Check,
   ChevronDown,
-  Globe,
   CheckCircle2,
-  FileText,
   RotateCcw,
-  Sliders,
-  Package,
-  Layers,
-  ArrowRight,
   AlertCircle,
   Download,
 } from "lucide-react";
 const photoUrl = "/samples/photo.jpg";
-import { checkAiStatus, generateProductDescription } from "@/lib/ai.functions";
+import { checkAiStatus, generateProductDescriptionSafe } from "@/lib/ai.functions";
 import {
   formatAllVariantsAsMarkdown,
   formatVariantAsText,
@@ -238,10 +230,14 @@ export function ProductDescriptionGenerator() {
 
     setBusy(true);
     try {
-      const res = await generateProductDescription({ data: parsed.data });
-      setVariants(res.variants);
+      const res = await generateProductDescriptionSafe({ data: parsed.data });
+      if (!res.ok) {
+        setErrMsg(res.error);
+        return;
+      }
+      setVariants(res.data.variants);
       setActiveVariantIdx(0);
-      showToast(`Generated ${res.variants.length} benefit-led variant${res.variants.length > 1 ? "s" : ""}!`);
+      showToast(`Generated ${res.data.variants.length} benefit-led variant${res.data.variants.length > 1 ? "s" : ""}!`);
     } catch (err) {
       const msg =
         err instanceof Error
@@ -361,6 +357,7 @@ export function ProductDescriptionGenerator() {
                 {imageFile ? (
                   <div className="flex items-center justify-between gap-4">
                     <div className="flex items-center gap-3 text-left">
+                      {/* eslint-disable-next-line @next/next/no-img-element -- local FileReader data URL preview */}
                       <img
                         src={imageFile.dataUrl}
                         alt="Product preview"
